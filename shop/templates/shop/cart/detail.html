@@ -1,0 +1,129 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Корзина покупок{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Корзина покупок</h2>
+        
+        {% if cart %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Количество</th>
+                            <th>Цена за единицу</th>
+                            <th>Общая стоимость</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" class="me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% endif %}
+                                    <div>
+                                        <strong>{{ item.product.name }}</strong>
+                                        {% if item.product.brand %}
+                                            <br><small class="text-muted">{{ item.product.brand }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'shop:cart_update' item.product.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="form-control form-control-sm" style="width: 80px;" onchange="this.form.submit()">
+                                </form>
+                            </td>
+                            <td>{{ item.price }} ₽</td>
+                            <td>{{ item.total_price }} ₽</td>
+                            <td>
+                                <form method="post" action="{% url 'shop:cart_remove' item.product.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-cart fa-5x text-muted"></i>
+                <h3 class="mt-3">Корзина пуста</h3>
+                <p class="text-muted">Добавьте товары в корзину для оформления заказа</p>
+                <a href="{% url 'shop:product_list' %}" class="btn btn-primary">
+                    Перейти к каталогу
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        {% if cart %}
+            <div class="card">
+                <div class="card-header">
+                    <h5>Итого</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Товары:</span>
+                        <span>{{ cart.get_total_price }} ₽</span>
+                    </div>
+                    
+                    <!-- Применение купона -->
+                    <div class="mb-3">
+                        <h6>Купон на скидку</h6>
+                        <form method="post" action="{% url 'shop:coupon_apply' %}">
+                            {% csrf_token %}
+                            <div class="input-group">
+                                {{ coupon_apply_form.code }}
+                                <button type="submit" class="btn btn-outline-secondary">
+                                    Применить
+                                </button>
+                            </div>
+                        </form>
+                        
+                        {% if cart.get_coupon %}
+                            <div class="mt-2">
+                                <span class="badge bg-success">Купон "{{ cart.get_coupon.code }}" применен ({{ cart.get_coupon.discount }}%)</span>
+                                <a href="{% url 'shop:coupon_remove' %}" class="btn btn-sm btn-outline-danger ms-2">
+                                    Удалить
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if cart.get_discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Скидка:</span>
+                            <span>-{{ cart.get_discount_amount }} ₽</span>
+                        </div>
+                    {% endif %}
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>К оплате:</strong>
+                        <strong>{{ cart.get_total_price_with_discount }} ₽</strong>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="{% url 'shop:order_create' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-credit-card"></i> Оформить заказ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

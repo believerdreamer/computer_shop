@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение заказа</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 5px 5px;
+        }
+        .order-info {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .product-table th,
+        .product-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .product-table th {
+            background-color: #f2f2f2;
+        }
+        .total {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #007bff;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Компьютерный магазин</h1>
+        <h2>Подтверждение заказа</h2>
+    </div>
+    
+    <div class="content">
+        <p>Здравствуйте, {{ order.first_name }} {{ order.last_name }}!</p>
+        
+        <p>Ваш заказ <strong>#{{ order.id }}</strong> успешно создан и принят в обработку.</p>
+        
+        <div class="order-info">
+            <h3>Информация о заказе:</h3>
+            <p><strong>Номер заказа:</strong> #{{ order.id }}</p>
+            <p><strong>Дата заказа:</strong> {{ order.created|date:"d.m.Y H:i" }}</p>
+            <p><strong>Статус:</strong> {{ order.get_status_display }}</p>
+            <p><strong>Email:</strong> {{ order.email }}</p>
+            <p><strong>Телефон:</strong> {{ order.phone }}</p>
+            <p><strong>Адрес доставки:</strong> {{ order.address }}, {{ order.city }}, {{ order.postal_code }}</p>
+        </div>
+        
+        <h3>Товары в заказе:</h3>
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Количество</th>
+                    <th>Цена</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.price }} ₽</td>
+                    <td>{{ item.get_cost }} ₽</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3">Итого:</th>
+                    <th class="total">{{ order.get_total_cost }} ₽</th>
+                </tr>
+            </tfoot>
+        </table>
+        
+        <div class="order-info">
+            <h3>Что дальше?</h3>
+            <p>Наш менеджер свяжется с вами в ближайшее время для уточнения деталей доставки и оплаты.</p>
+            <p>Если у вас есть вопросы, вы можете связаться с нами по телефону: <strong>+7 (999) 123-45-67</strong></p>
+        </div>
+        
+        <p>Спасибо за ваш заказ!</p>
+        <p>С уважением,<br>Команда Компьютерного магазина</p>
+    </div>
+    
+    <div class="footer">
+        <p>Это письмо отправлено автоматически. Пожалуйста, не отвечайте на него.</p>
+    </div>
+</body>
+</html>
